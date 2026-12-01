@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+psycopg2-binary
+openai
+python-dotenv
+python-multipart
