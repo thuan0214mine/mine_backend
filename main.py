@@ -7,14 +7,12 @@ import os
 from dotenv import load_dotenv
 from typing import List
 
-# 1. 加载环境变量
+
 load_dotenv()
 
 app = FastAPI(title="矿场巡检系统后端")
 
-# ==========================================
-# CORS 跨域配置
-# ==========================================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -23,7 +21,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 2. 数据库连接配置 (⚠️ 注意：这里 host 改成了 db，用于 Docker 容器内部通信)
+
 DB_CONFIG = {
     "dbname": "mine_inspection",
     "user": "admin",
@@ -32,7 +30,6 @@ DB_CONFIG = {
     "port": "5432"
 }
 
-# 3. 初始化 DeepSeek 客户端
 client = OpenAI(
     api_key=os.environ.get("DEEPSEEK_API_KEY"), 
     base_url="https://api.deepseek.com"
@@ -42,9 +39,7 @@ client = OpenAI(
 def read_root():
     return {"message": "矿场巡检系统后端已启动！"}
 
-# ==========================================
-# 原有核心接口：获取列表与新增
-# ==========================================
+
 @app.get("/api/risk_points")
 def get_risk_points():
     conn = psycopg2.connect(**DB_CONFIG)
@@ -88,9 +83,7 @@ def create_risk_point(data: RiskPointCreate):
     conn.close()
     return {"message": "风险点创建成功", "new_risk_id": new_id}
 
-# ==========================================
-# 原有接口：带缓存的 AI 风险评估报告
-# ==========================================
+
 @app.get("/api/ai_report/{risk_id}")
 def generate_ai_report(risk_id: int):
     conn = psycopg2.connect(**DB_CONFIG)
@@ -148,9 +141,7 @@ def generate_ai_report(risk_id: int):
     return {"risk_id": risk_id, "risk_name": risk_name, "ai_report": ai_text, "source": "ai_new"}
 
 
-# ==========================================
-# 适配 Qt 前端的接口（8001 端口专用）
-# ==========================================
+
 
 @app.get("/health")
 def health_check():
